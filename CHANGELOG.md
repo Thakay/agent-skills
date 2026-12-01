@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- cold-read 1.0.1: the scripts run when the skill is reached through a symlinked folder, and `run.mjs` resolves relative `--prompts` and `--reports` paths, so Codex readers no longer fail to write their reports.
+
 ## 1.2.0
 
 - cold-read 1.0.0: isolated persona reviews of a document on Claude Code and Codex, with isolation recipe 1, per-run checks for tool calls, turns, stray files, canary phrases and private terms, and an optional private profile with contract version 1.

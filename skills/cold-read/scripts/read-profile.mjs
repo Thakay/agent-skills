@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 export const PROFILE_LIMIT = 64 * 1024;
 export const PROFILE_NAME = 'cold-read.md';
@@ -79,7 +79,7 @@ export function main(args = process.argv.slice(2)) {
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (error) {

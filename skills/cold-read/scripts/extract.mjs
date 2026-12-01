@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 export function markdownLinks(text) {
   const links = [];
@@ -56,7 +56,7 @@ export function extract(document, outDir) {
   return { document: path.join(outDir, 'document.txt'), links: links.length ? path.join(outDir, 'links.txt') : null, words: text.split(/\s+/).filter(Boolean).length, notes };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   try {
     const [document, outDir] = process.argv.slice(2);
     if (!document || !outDir) throw new Error('Usage: node extract.mjs <document> <out-dir>');

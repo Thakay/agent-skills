@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildPrompts, loadSpec } from '../skills/cold-read/scripts/build-prompts.mjs';
 import { extract, markdownLinks } from '../skills/cold-read/scripts/extract.mjs';
 import { claudeArgs, codexArgs, runAll, parseArgs, RECIPE_VERSION } from '../skills/cold-read/scripts/run.mjs';
 import { checkAll, codexToolEvents } from '../skills/cold-read/scripts/check-isolation.mjs';
 import { readProfile } from '../skills/cold-read/scripts/read-profile.mjs';
+import { isMain } from '../skills/cold-read/scripts/is-main.mjs';
 
 const skillFile = fileURLToPath(new URL('../skills/cold-read/SKILL.md', import.meta.url));
+const scriptsDir = path.dirname(fileURLToPath(new URL('../skills/cold-read/scripts/run.mjs', import.meta.url)));
 
 function scratch(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cold-read-test-'));
@@ -93,6 +96,10 @@ async function runFixture(t, mode) {
   const options = parseArgs(['--prompts', path.join(root, 'prompts'), '--reports', path.join(root, 'reports')]);
   const results = await runAll(options);
   return { root, env, results, reports: path.join(root, 'reports') };
+}
+
+function runScript(script, args, options = {}) {
+  return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', ...options });
 }
 
 test('SKILL.md frontmatter names the skill, license and recipe version', () => {
@@ -212,4 +219,48 @@ test('the profile is optional, read when present and rejected when malformed', t
   fs.writeFileSync(path.join(directory, 'cold-read.md'), 'no frontmatter');
   assert.throws(() => readProfile({ homeDir: home, configDir: undefined }), /frontmatter/);
   assert.throws(() => readProfile({ homeDir: home, configDir: 'relative' }), /absolute/);
+});
+
+test('every script runs when it is reached through a symlinked folder', t => {
+  const root = scratch(t);
+  // An installed skill is reached through a link like this one. A junction needs no extra rights on Windows.
+  const link = path.join(root, 'linked-scripts');
+  fs.symlinkSync(scriptsDir, link, 'junction');
+  const built = runScript(path.join(link, 'build-prompts.mjs'), [specFixture(root), path.join(root, 'prompts')]);
+  assert.equal(built.status, 0, built.stderr);
+  assert.deepEqual(JSON.parse(built.stdout).map(b => b.key), ['hiring-manager', 'screener']);
+  assert.ok(fs.existsSync(path.join(root, 'prompts', 'screener.txt')));
+  for (const [script, args] of [['build-prompts.mjs', []], ['extract.mjs', []], ['run.mjs', []],
+    ['check-isolation.mjs', []], ['read-profile.mjs', ['--unknown']]]) {
+    const result = runScript(path.join(link, script), args);
+    assert.equal(result.status, 1, script);
+    assert.match(result.stderr, /^Usage: /, script);
+  }
+});
+
+test('a script that is imported, or started beside a missing path, is not treated as the main script', t => {
+  const root = scratch(t);
+  const runUrl = pathToFileURL(path.join(scriptsDir, 'run.mjs')).href;
+  assert.equal(isMain(runUrl, path.join(scriptsDir, 'run.mjs')), true);
+  assert.equal(isMain(runUrl, path.join(scriptsDir, 'extract.mjs')), false);
+  assert.equal(isMain(runUrl, path.join(root, 'missing.mjs')), false);
+  assert.equal(isMain(runUrl, undefined), false);
+});
+
+test('relative --prompts and --reports resolve against the caller folder, not the run folder', t => {
+  const root = scratch(t);
+  buildPrompts(specFixture(root), path.join(root, 'prompts'));
+  const env = fakeEnvironment(t, root);
+  const options = parseArgs(['--prompts', 'prompts', '--reports', 'reports']);
+  assert.equal(options.prompts, path.resolve('prompts'));
+  assert.equal(options.reports, path.resolve('reports'));
+  const result = runScript(path.join(scriptsDir, 'run.mjs'), ['--prompts', 'prompts', '--reports', 'reports'], { cwd: root });
+  assert.equal(result.status, 0, result.stderr);
+  for (const call of env.calls().filter(c => c.family === 'codex')) {
+    assert.ok(path.isAbsolute(call.args[call.args.indexOf('-o') + 1]), 'Codex gets an absolute report path');
+  }
+  const checks = checkAll(path.join(root, 'reports'), {});
+  assert.equal(checks.length, 4);
+  assert.ok(checks.every(c => c.pass), JSON.stringify(checks));
+  assert.match(fs.readFileSync(path.join(root, 'reports', 'codex-screener.md'), 'utf8'), /Strong harness line/);
 });

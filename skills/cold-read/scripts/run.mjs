@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 export const RECIPE_VERSION = '1';
 export const MODELS = ['claude', 'codex'];
@@ -145,6 +145,9 @@ export function parseArgs(argv) {
     else throw new Error(`Unknown option ${flag}.`);
   }
   if (!options.prompts || !options.reports) throw new Error('Usage: node run.mjs --prompts <dir> --reports <dir> [options]');
+  // Each reader starts in its own temporary folder, so a relative path would point inside that folder.
+  options.prompts = path.resolve(options.prompts);
+  options.reports = path.resolve(options.reports);
   for (const model of options.models) if (!MODELS.includes(model)) throw new Error(`Unknown model family ${model}; use claude, codex or both.`);
   for (const key of ['runs', 'concurrency', 'timeoutMinutes']) {
     if (!Number.isInteger(options[key]) || options[key] < 1) throw new Error(`--${key} must be a whole number of at least 1.`);
@@ -184,7 +187,7 @@ export async function runAll(options) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     const results = await runAll(options);

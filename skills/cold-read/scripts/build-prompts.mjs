@@ -2,7 +2,7 @@
 // Usage: node build-prompts.mjs <spec.json> <out-dir>
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 export const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -79,7 +79,7 @@ export function buildPrompts(specFile, outDir) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   try {
     const [specFile, outDir] = process.argv.slice(2);
     if (!specFile || !outDir) throw new Error('Usage: node build-prompts.mjs <spec.json> <out-dir>');

@@ -3,7 +3,7 @@ name: cold-read
 description: Run isolated cold reads of a document (a resume, pitch, README, essay, landing page or design doc) by reviewer personas on Claude Code and Codex. Each reader works in an empty folder with no tools, no user settings and no project context. Then check that the isolation held and synthesize what landed and what to fix. Use when the user asks for a cold read, cold readers, a stranger read or persona reviews, or wants to know how a document reads to its real audience.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   profile-contract: "1"
   isolation-recipe: "1"
 ---

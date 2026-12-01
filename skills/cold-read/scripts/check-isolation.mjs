@@ -3,7 +3,7 @@
 // Exit code 1 when any run fails. Writes <dir>/isolation.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 const CODEX_TOOL_ITEMS = new Set(['command_execution', 'web_search', 'mcp_tool_call', 'file_change']);
 
@@ -65,7 +65,7 @@ export function parseArgs(argv) {
   return options;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
     const results = checkAll(options.reports, options);
