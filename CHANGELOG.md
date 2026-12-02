@@ -1,7 +1,8 @@
 # Changes
 
-## Unreleased
+## 1.2.1
 
+- This is the last release. The repository is archived and no longer updated.
 - cold-read 1.0.1: the scripts run when the skill is reached through a symlinked folder, and `run.mjs` resolves relative `--prompts` and `--reports` paths, so Codex readers no longer fail to write their reports.
 
 ## 1.2.0

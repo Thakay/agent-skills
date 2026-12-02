@@ -3,6 +3,8 @@
 [![skills.sh](https://skills.sh/b/Thakay/agent-skills)](https://skills.sh/Thakay/agent-skills)
 [![Check](https://github.com/Thakay/agent-skills/actions/workflows/check.yml/badge.svg)](https://github.com/Thakay/agent-skills/actions/workflows/check.yml)
 
+> **Archived on 2026-12-01.** The collection is frozen at v1.2.1 and is no longer updated. The skills still install and work as described here.
+
 Portable agent workflows for Codex, Claude Code, and other [Agent Skills](https://agentskills.io/specification) hosts. Each skill works as installed. Some also read an optional private profile that you keep outside this repository, so updates never overwrite your customization.
 
 ## Skills
@@ -31,7 +33,7 @@ npx skills add Thakay/agent-skills --skill session-context-close --global --agen
 - Use `--agent claude-code` for Claude Code, or name both agents.
 - Omit `--global` to install into the current project only.
 - `--copy` avoids relying on symlink support. Run the installer separately on each operating system or remote host.
-- To pin a release, pass the repository URL with a tag instead of the shorthand, such as `https://github.com/Thakay/agent-skills/tree/v1.2.0`.
+- To pin a release, pass the repository URL with a tag instead of the shorthand, such as `https://github.com/Thakay/agent-skills/tree/v1.2.1`.
 
 Each skill's guide covers how to invoke it on each host and how to customize it.
 
@@ -39,7 +41,7 @@ The installer sends anonymous usage telemetry, which is how [skills.sh](https://
 
 ## Contributing
 
-New skills and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The repository is archived, so it takes no issues or pull requests. [CONTRIBUTING.md](CONTRIBUTING.md) describes how the collection was maintained.
 
 ## License
 
